@@ -1,5 +1,7 @@
 # NACA 0012 CFD Validation in OpenFOAM
 
+> **Correction (15 Dec 2026):** the runs in this repo used ν = 1.5×10⁻⁵ m²/s (see `case/constant/physicalProperties`), so Re = 2×10⁶, not 3×10⁶ as previously stated. A rerun at Re = 3×10⁶ is in progress; results and validation will be updated.
+
 Steady RANS simulation of a NACA 0012 aerofoil at Re = 3×10⁶ in OpenFOAM 11,
 built from CAD through post-processing and correlated against tripped wind-tunnel
 data.
@@ -40,7 +42,7 @@ Spalart-Allmaras setup used here.
 | | |
 |---|---|
 | Aerofoil | NACA 0012, 1 m chord |
-| Reynolds number | 3×10⁶ |
+| Reynolds number | 2×10⁶ (rerun at 3×10⁶ in progress) |
 | Mesh | blockMesh + snappyHexMesh, ~186k cells, 22 prism layers |
 | Solver | OpenFOAM 11, incompressibleFluid, SIMPLE |
 | Turbulence | Spalart-Allmaras, fully turbulent |
