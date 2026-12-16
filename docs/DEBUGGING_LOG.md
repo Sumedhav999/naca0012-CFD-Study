@@ -3,8 +3,19 @@
 OpenFOAM 11 · Steady RANS · Spalart-Allmaras · 2D
 
 **Status:** complete. Mesh rebuilt and verified; y⁺ confirmed; grid-independence and
-domain sensitivity studies done; AoA sweep 0°–12° on the 50-chord domain; validated
+domain sensitivity studies done; AoA sweep 0°–12° on the 50-chord domain; correlated
 against Gregory & O'Reilly (Re 3×10⁶, tripped) and Ladson (NASA TM 4074).
+
+> **Correction (16 Dec 2026).** This log originally stated ν = 1.0 × 10⁻⁵ m²/s and
+> Re = 3 × 10⁶. The case files used ν = 1.5 × 10⁻⁵ m²/s, so every run in §2–§10f was
+> at **Re = 2 × 10⁶**. This was checked on 16 Dec 2026 in every case folder used for this
+> log: each viscosity file (`physicalProperties`, or `transportProperties` in the early
+> `simpleFoam` cases) reads 1.5 × 10⁻⁵ and was last changed before that folder's runs,
+> or at the same time where the folder was copied whole. The only folder at 1.0 × 10⁻⁵
+> held a 313-iteration set-up test that is not part of this log. The final sweep was
+> rerun at Re = 3 × 10⁶ on the same mesh, with ν as the only change: see **§10g**. The
+> sections below keep the Re = 2 × 10⁶ numbers as they were measured, with the Reynolds
+> number corrected.
 
 ---
 
@@ -14,18 +25,19 @@ against Gregory & O'Reilly (Re 3×10⁶, tripped) and Ladson (NASA TM 4074).
 |---|---|
 | Geometry | NACA 0012, chord `c` = 1.0 m |
 | Freestream velocity | 30 m/s |
-| Kinematic viscosity | 1.0 × 10⁻⁵ m²/s |
-| **Reynolds number** | **3.0 × 10⁶** |
+| Kinematic viscosity | 1.5 × 10⁻⁵ m²/s (§2–§10f); 1.0 × 10⁻⁵ m²/s (rerun, §10g) |
+| **Reynolds number** | **2.0 × 10⁶ (§2–§10f); 3.0 × 10⁶ (rerun, §10g)** |
 | Solver | `foamRun` / `incompressibleFluid`, `ddtSchemes steadyState` (SIMPLE) |
 | Turbulence model | Spalart-Allmaras, `nutUSpaldingWallFunction` |
 | Dimensionality | 2D (one cell in z, `empty` front/back patches) |
 | AoA sweep | 0° to 12° in 2° steps |
 | AoA method | Freestream velocity vector rotated; airfoil remains mesh-aligned |
-| Validation reference | Abbott & von Doenhoff, *Theory of Wing Sections*, NACA 0012 at Re = 3 × 10⁶ |
+| Validation reference | Gregory & O'Reilly (lift, tripped, Re = 3 × 10⁶) and Ladson, NASA TM 4074 (drag, tripped, Re = 6 × 10⁶); see §10f. Abbott & von Doenhoff was the original choice and was dropped (untripped) |
 
-ν is selected to set the target Reynolds number. It is not the kinematic viscosity of
-air at standard conditions (air at 20 °C is 1.516 × 10⁻⁵ m²/s). For incompressible
-flow only Re is physically meaningful, so no temperature or altitude is claimed.
+ν sets the Reynolds number. The original runs used 1.5 × 10⁻⁵ m²/s, close to air at
+20 °C (1.516 × 10⁻⁵ m²/s), giving Re = 2 × 10⁶. The rerun in §10g uses 1.0 × 10⁻⁵ m²/s
+to reach Re = 3 × 10⁶, matching Gregory & O'Reilly. For incompressible flow only Re is
+physically meaningful, so no temperature or altitude is claimed.
 
 ---
 
@@ -403,7 +415,7 @@ prism stack meets the isotropic refinement. All pass quality checks.
 
 | # | Issue | Fix |
 |---|---|---|
-| 1 | `constant/physicalProperties` had `nu 1e-05`, so **actual Re was 3 × 10⁶, not the 2 × 10⁶ stated in early drafts** | Reynolds number corrected in the report; ν retained, validation reference switched to Abbott & von Doenhoff at 3 × 10⁶ |
+| 1 | **Reynolds number misstated.** `constant/physicalProperties` had `nu 1.5e-05`, so the runs were at **Re = 2 × 10⁶**. An earlier version of this entry claimed the file had `nu 1e-05` and "corrected" the report to 3 × 10⁶; that claim was wrong (only a 313-iteration set-up test folder used 1e-05), and the README repeated it. Found on 15 Dec 2026 by reading the case file directly instead of the write-up | Sweep rerun at Re = 3 × 10⁶ (ν = 1.0 × 10⁻⁵) on the same mesh: see §10g. Lesson: quote parameters from the case files, not from earlier notes |
 | 2 | `nNonOrthogonalCorrectors 0` with max non-orthogonality 62.7 | Set to 1 |
 | 3 | `extrudeMesh` produced two `empty` patches (`frontAndBack`, `frontAndBack2`) | `"frontAndBack.*"` wildcard in all `0/` field files |
 | 4 | Post-extrude mesh occupies z = −0.01 to 0, so `locationInMesh` fell outside the domain | Changed to `(-5 5 -0.005)` |
@@ -427,8 +439,8 @@ Recorded to avoid re-investigation:
 - **`Aref 0.01`** — chord 1 m × span 0.01 m. Correct. `lRef 1`, `rhoInf 1` correct for
   kinematic pressure. Confirmed independently by CD ≈ 0.009 at α = 0 being physically
   plausible.
-- **`nuTilda` freestream 4.5 × 10⁻⁵** = 4.5ν, inside the standard Spalart-Allmaras
-  range of 3ν–5ν.
+- **`nuTilda` freestream 4.5 × 10⁻⁵** = 3ν at ν = 1.5 × 10⁻⁵ (§2–§10f) and 4.5ν at
+  ν = 1.0 × 10⁻⁵ (§10g), both inside the standard Spalart-Allmaras range of 3ν–5ν.
 - **2D setup** — `checkMesh` reports 2 solution directions both before and after the
   rebuild.
 - **Original STL scale and shape** — the 826 vs 822 removed-cell match confirmed correct
@@ -542,6 +554,10 @@ two sides at Re 3 × 10⁶). The small deficit is expected: the suction-side bou
 thickens under the adverse gradient and loses skin friction, while the pressure side
 gains slightly. This confirms the wall treatment independently of y⁺ — skin friction is
 being computed correctly. The entire drag excess therefore sits in **pressure drag**.
+
+*Correction (16 Dec 2026): this run was at Re = 2 × 10⁶, where the flat-plate value
+(0.074 Re⁻⁰·², both sides) is 0.00813, so the viscous drag is 86% of it, not 93%. The
+reasoning above is unchanged: viscous drag sits below the flat-plate value, as expected.*
 
 ---
 
@@ -672,6 +688,12 @@ CD = 0.00991 is 1.32× the flat-plate turbulent value of 0.00750 (both sides,
 Re 3 × 10⁶). A form factor of ≈1.20 is standard for a 12% thick section, implying a
 fully-turbulent expectation near 0.0090. The measured value is therefore about **10%**
 above expectation.
+
+*Correction (16 Dec 2026): at the actual Re = 2 × 10⁶ the flat-plate value is 0.00813, so
+CD = 0.00991 is 1.22× flat plate and only about 1.6% above the form-factor estimate of
+0.00976. In the §10g rerun at Re = 3 × 10⁶, CD₀ = 0.00942 is 4.7% above the 0.0090
+estimate. The 10% offset in the table below is therefore mostly the Reynolds-number
+mismatch, and the argument that the offset grows with incidence still holds.*
 
 ### Emerging trend in the drag offset
 
@@ -886,7 +908,7 @@ domain.
 
 | Source | Re | Transition | Data | Use |
 |---|---|---|---|---|
-| **Gregory & O'Reilly, R&M 3726 (1970)** | **3 × 10⁶** | **tripped** | CL, Cp | **Primary — matches case conditions exactly** |
+| **Gregory & O'Reilly, R&M 3726 (1970)** | **3 × 10⁶** | **tripped** | CL, Cp | **Primary.** Matches on tripping; matches on Re only in the §10g rerun |
 | Ladson, NASA TM 4074 (1988) | 6 × 10⁶ | tripped (80 grit) | CL, CD | Drag, with Reynolds correction |
 | Abbott & von Doenhoff (1959) | — | **untripped** | CL, CD | *Not used* — wrong transition state |
 
@@ -897,8 +919,9 @@ Digitised data obtained from the NASA Turbulence Modeling Resource,
 tripped, i.e. natural transition with a laminar run over the forward chord, whereas
 Spalart-Allmaras is fully turbulent from the stagnation point. NASA's guidance is that
 tripped experimental data are more appropriate for comparison with fully turbulent CFD
-drag. Gregory & O'Reilly are tripped *and* at Re = 3 × 10⁶, matching this case in both
-respects.
+drag. Gregory & O'Reilly are tripped *and* at Re = 3 × 10⁶. The sweep compared below
+was in fact at Re = 2 × 10⁶ (§7, item 1), so it matched on tripping but not on Reynolds
+number; §10g repeats the comparison at 3 × 10⁶.
 
 **Limitation of the comparison itself:** no tripped CD data at Re = 3 × 10⁶ exist in the
 NASA set. Gregory provides CL only; Ladson provides CD but at twice the Reynolds number.
@@ -906,7 +929,7 @@ Drag comparison therefore requires a Reynolds correction which is quantified onl
 CD₀ (McCroskey, via NASA TMR: tripped CD₀ at Re 3 million is roughly 10% above
 Re 6 million).
 
-### Lift — validated
+### Lift — correlated (CFD at Re = 2 × 10⁶)
 
 | | Slope (0–6°) | Zero-lift α |
 |---|---|---|
@@ -937,9 +960,10 @@ Gregory CL_max = 1.561 at α ≈ 16.1°, dropping sharply to 0.96 by 17.1°. The
 terminates at 12°, well inside the linear region and clear of stall — which justifies
 the steady RANS assumption directly rather than by assertion.
 
-### Drag — partially validated
+### Drag — partially correlated (CFD at Re = 2 × 10⁶)
 
-Ladson data scaled by 1.10 to estimate Re = 3 × 10⁶ conditions:
+Ladson data (80 grit), interpolated at the CFD's CL and scaled by 1.10 to estimate
+Re = 3 × 10⁶ conditions:
 
 | AoA | CL | CFD CD | Ladson ×1.10 | Diff |
 |---|---|---|---|---|
@@ -956,13 +980,19 @@ Split into the two polar terms:
 | | CFD | Experiment | Ratio |
 |---|---|---|---|
 | CD₀ | 0.00990 | 0.00890 | **1.11×** |
-| k (lift-dependent) | 0.00708 | 0.00329 | **2.15×** |
+| k (lift-dependent) | 0.00708 | 0.00360 | **1.97×** |
+
+k = (CD(12°) − CD₀) / CL(12°)², for both CFD and experiment. *(An earlier version gave
+the experimental k as 0.00329 and the ratio as 2.15×; neither could be reproduced from
+the data in this repo, and both are replaced by the values above, which
+`scripts/compare_reference.py` recomputes.)*
 
 **CD₀ agrees to within 11%**, attributable to the fully turbulent model, the 2.52 mm
 blunt trailing edge (NASA's reference geometry uses a modified sharp-TE aerofoil, max
-thickness 11.894%), and the approximate nature of the Reynolds correction.
+thickness 11.894%), the approximate nature of the Reynolds correction, and, as found
+later, the Reynolds-number mismatch (§10g halves this gap).
 
-**The lift-dependent term does not agree.** k is more than double the experimental
+**The lift-dependent term does not agree.** k is almost double the experimental
 value, and the discrepancy continues to scale as CL².
 
 Subtracting the residual far-field contribution estimated from 1/H scaling
@@ -994,6 +1024,98 @@ discrepancy.
 
 ---
 
+## 10g. Rerun at Re = 3 × 10⁶
+
+### Why
+
+§7 item 1: the final sweep in §10f was at Re = 2 × 10⁶, while Gregory & O'Reilly are at
+3 × 10⁶. The lift comparison therefore matched on tripping but not on Reynolds number.
+
+### What changed
+
+Only ν, from 1.5 × 10⁻⁵ to 1.0 × 10⁻⁵ m²/s in `constant/physicalProperties`. Same
+186,059-cell mesh (checked with `checkMesh` before the run), same schemes, solver
+settings, `residualControl 1e-5`, `endTime 5000` and force-coefficient set-up. The sweep
+was driven by `case/run_Re3e6.sh`, which also saves y⁺ for every angle. The Re = 2 × 10⁶
+runs are kept in `case/results_Re2e6/` and `results/polar_50c_Re2e6.csv`.
+
+### Run summary
+
+| AoA | Iterations | Stopped by | Final p residual | Final nuTilda residual | y⁺ min / avg / max |
+|---|---|---|---|---|---|
+| 0 | 2,143 | residualControl | 6.7e-07 | 9.6e-07 | 0.357 / 1.300 / 1.776 |
+| 2 | 5,000 | endTime | 9.5e-07 | 8.0e-05 | 0.314 / 1.295 / 2.138 |
+| 4 | 5,000 | endTime | 9.7e-07 | 1.3e-04 | 0.224 / 1.287 / 2.554 |
+| 6 | 5,000 | endTime | 9.6e-07 | 1.4e-04 | 0.174 / 1.274 / 3.018 |
+| 8 | 5,000 | endTime | 9.0e-07 | 1.5e-04 | 0.149 / 1.252 / 3.534 |
+| 10 | 5,000 | endTime | 9.6e-07 | 1.8e-04 | 0.133 / 1.220 / 4.126 |
+| 12 | 5,000 | endTime | 5.9e-07 | 2.6e-04 | 0.118 / 1.172 / 4.760 |
+
+As in §10a, nuTilda lags: from 2° upward it stays above 1e-5 and the runs reach
+`endTime`, with Ux, Uy and p all below 1e-6. y⁺ stays below 5 everywhere. The average at
+12° rose from 0.811 (§10a, 10-chord mesh at Re = 2 × 10⁶) to 1.172, a factor of 1.45, close to the 1.5× rise in Re.
+
+**Convergence** (`scripts/postprocess.py`, last 500 iterations, 0.1% tolerance):
+
+- Cl converged from 2° to 12°.
+- Cd fails at every angle, but it oscillates rather than drifts: the spread is 0.12% to
+  0.48% of the value, while the net change over the same 500 iterations is under 0.01%
+  from 2° to 6° and 0.18% at 12°.
+- Cm still drifting from 4° upward, by 1.46% over the last 500 iterations at 12°.
+- 0°: stopped on residualControl with Cl still approaching zero: −0.0469 at iteration
+  500, −0.0191 at 1,000, −0.0017 at 2,000 and −0.0012 at 2,143.
+
+### Results
+
+| AoA | CL | CD | Cm (c/4) | L/D | CL change from Re 2 × 10⁶ | CD change from Re 2 × 10⁶ |
+|---|---|---|---|---|---|---|
+| 0 | −0.00122 | 0.00942 | −0.00018 | — | — | −4.82% |
+| 2 | 0.21974 | 0.00964 | −0.00022 | 22.79 | +0.34% | −5.21% |
+| 4 | 0.43802 | 0.01042 | −0.00060 | 42.03 | +0.35% | −5.02% |
+| 6 | 0.65343 | 0.01176 | −0.00128 | 55.58 | +0.38% | −4.74% |
+| 8 | 0.86359 | 0.01371 | −0.00248 | 62.98 | +0.40% | −4.34% |
+| 10 | 1.06560 | 0.01643 | −0.00442 | 64.84 | +0.43% | −3.88% |
+| 12 | 1.25318 | 0.02024 | −0.00756 | 61.91 | +0.44% | −3.25% |
+
+Raising Re by 1.5× lowered drag by 3% to 5% and raised lift by 0.3% to 0.4% at every
+angle, the direction expected from a thinner turbulent boundary layer.
+
+### Comparison with experiment (same methods as §10f)
+
+| | Re = 2 × 10⁶ (§10f) | Re = 3 × 10⁶ (this rerun) |
+|---|---|---|
+| Lift-curve slope, 0–6° (Gregory: 0.10818 /deg) | 0.10859 /deg, **+0.38%** | 0.10911 /deg, **+0.86%** |
+| Slope with CL(0°) set to 0 | +0.32% | +0.69% |
+| Zero-lift angle | −0.0065° | −0.0014° |
+| CL difference from Gregory, 2° to 12° | −6.5% to −1.8% | −6.2% to −1.4% |
+| CL at 12° vs Gregory | −2.5% | −2.1% |
+| CD₀ vs Ladson ×1.10 (0.00890) | 0.00989, **+11.1%** | 0.00942, **+5.8%** |
+| CD at 12° vs Ladson ×1.10 | +44.2% | +38.9% |
+| k vs experiment | 0.00708 vs 0.00360, **1.97×** | 0.00689 vs 0.00361, **1.91×** |
+| Aerodynamic centre | 0.2559c | 0.2554c |
+| Maximum L/D | 62.05 at 10° | 64.84 at 10° |
+
+All values are recomputed by `scripts/compare_reference.py`.
+
+### Interpretation
+
+- **Lift.** At matched Reynolds number the slope is within 0.86% of Gregory & O'Reilly
+  (0.69% if the unfinished 0° run is taken as CL = 0). The slope error grew from 0.38%
+  because the CFD slope rose with Re while the experiment stayed fixed; the CL offset
+  across the sweep shrank, and remains dominated by the experiment's own zero-lift
+  offset (§10f).
+- **Zero-lift drag.** The CD₀ gap halved, from 11.1% to 5.8%: about half of the original
+  excess was the Reynolds-number mismatch, not the model.
+- **Lift-dependent drag.** k is still 1.91× experiment, almost unchanged from 1.97×. The
+  excess is therefore not a Reynolds-number effect, which leaves the §10f candidates
+  (Spalart-Allmaras suction-side boundary layer growth, blunt trailing edge, residual
+  far-field effect) open.
+- **Not repeated at 3 × 10⁶:** the grid-independence (§10b) and domain (§10e) studies.
+  The near-wall mesh is unchanged and y⁺ stays below 5, but neither study was
+  re-demonstrated at the new Reynolds number.
+
+---
+
 ## 11. Outstanding
 
 - [x] ~~Confirm y⁺~~ — **0.088 / 0.811 / 3.05** (min/avg/max). Passed.
@@ -1010,7 +1132,8 @@ discrepancy.
       extent confirmed as the cause of the drag excess. See §10e.
 - [x] ~~Repeat the AoA sweep on the 50-chord domain~~ — complete, see §10f
 - [x] ~~Source experimental data~~ — Gregory & O'Reilly and Ladson, via NASA TMR
-- [ ] Re-run 12° to regenerate `results/AoA12` (the archive step captured the 10° case)
+- [x] ~~Rerun the sweep at Re = 3 × 10⁶~~ — see §10g
+- [x] ~~Re-run 12° to regenerate `results/AoA12`~~ — the archived 12° files carry the 12° force directions, and the §10g rerun regenerated every angle
 - [ ] Cp distribution at 0/6/12° — compare against Gregory Cp data (Re 3×10⁶)
 - [ ] Figures and README (see `REPO_PLAN.md`)
 
@@ -1083,10 +1206,14 @@ from the wall, changed CL by 0.015% and CD by 3.8%. A domain sensitivity study t
 found a 26% drag reduction on moving the farfield from 10 to 50 chords, matching the
 CL² scaling predicted from the polar decomposition.
 
-**Final outcome.** Lift is validated: lift-curve slope within 0.38% of tripped
-experimental data at the same Reynolds number, CL within 2% across the sweep, and a
-zero-lift angle closer to theory than the reference data itself. Drag is partially
-validated: CD₀ within 11%, but the lift-dependent term 2.15× experiment, with the cause
-only partly identified. Aerofoil drag depends on boundary layer displacement and
+A third error was in the write-up, not the solver: the stated Reynolds number did not
+match the viscosity in the case files (§7, item 1). The sweep was rerun at the intended
+Re = 3 × 10⁶ (§10g).
+
+**Final outcome (Re = 3 × 10⁶).** Lift is well correlated: lift-curve slope within 0.86%
+of tripped experimental data at the same Reynolds number, CL within 1.4% to 2.1% from 6°
+to 12°, and a zero-lift angle closer to theory than the reference data itself. Drag is
+partially correlated: CD₀ within 5.8%, but the lift-dependent term 1.91× experiment, with
+the cause only partly identified. Aerofoil drag depends on boundary layer displacement and
 separation, and is therefore far more sensitive to turbulence modelling than lift, which
 is set largely by circulation.
