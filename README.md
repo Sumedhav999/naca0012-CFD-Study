@@ -1,6 +1,6 @@
 # NACA 0012 CFD Validation in OpenFOAM
 
-> **Correction (16 Dec 2026):** earlier versions of this repo stated Re = 3×10⁶, but the runs used ν = 1.5×10⁻⁵ m²/s, so they were at Re = 2×10⁶. All seven angles have been rerun at Re = 3×10⁶ (ν = 1×10⁻⁵ m²/s) on the same mesh, and the results below are from the rerun. The Re = 2×10⁶ runs are kept in `case/results_Re2e6/` and `results/polar_50c_Re2e6.csv`.
+> **Correction (16 Dec 2026):** earlier versions of this repo stated Re = 3×10⁶, but the runs used ν = 1.5×10⁻⁵ m²/s, so they were at Re = 2×10⁶. All seven angles have been rerun at Re = 3×10⁶ (ν = 1×10⁻⁵ m²/s) on the same mesh, and the results below are from the **rerun**. The Re = 2×10⁶ runs are kept in `case/results_Re2e6/` and `results/polar_50c_Re2e6.csv`.
 
 Steady RANS simulation of a NACA 0012 aerofoil at Re = 3×10⁶ in OpenFOAM 11,
 built from CAD through post-processing and correlated against tripped wind-tunnel
